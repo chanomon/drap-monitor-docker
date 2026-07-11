@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitor de Rayos X Solares</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background: #f0f0f0; text-align: center; }
+        .container { max-width: 900px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        h1 { color: #1a3a5c; }
+        img { max-width: 100%; height: auto; border: 1px solid #ccc; border-radius: 4px; margin: 20px 0; }
+        .status { font-size: 1.2em; color: #333; background: #e9ecef; padding: 10px; border-radius: 4px; }
+        .status-code { font-weight: bold; }
+        .ok { color: green; }
+        .error { color: red; }
+        .footer { margin-top: 20px; font-size: 0.9em; color: #888; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🌞 Monitoreo de Rayos X Solares (GOES)</h1>
+    <p>Última imagen generada automáticamente cada 15 minutos.</p>
+    <div id="statusDiv" class="status">
+        <span>Código HTTP: </span><span id="httpCode" class="status-code">Cargando...</span>
+        <span id="httpDesc" style="margin-left: 10px;"></span>
+    </div>
+    <div>
+        <img id="plotImage" src="last_plot.png?t=0" alt="Gráfico de flujo solar">
+    </div>
+    <div class="footer">
+        Datos proporcionados por <a href="https://www.swpc.noaa.gov/" target="_blank">NOAA SWPC</a> |
+        Actualización: <span id="lastUpdate">--</span>
+    </div>
+</div>
+
+<script>
+    function fetchStatus() {
+        fetch('ultimo_status.txt?t=' + new Date().getTime())
+            .then(response => {
+                if (!response.ok) throw new Error('No se pudo obtener el estado');
+                return response.text();
+            })
+            .then(text => {
+                const statusText = text.trim();
+                const codeElem = document.getElementById('httpCode');
+                const descElem = document.getElementById('httpDesc');
+                const parts = statusText.split(' - ');
+                if (parts.length >= 2) {
+                    const code = parts[0];
+                    const desc = parts.slice(1).join(' - ');
+                    codeElem.textContent = code;
+                    descElem.textContent = desc;
+                    if (code.startsWith('2')) {
+                        codeElem.className = 'status-code ok';
+                    } else {
+                        codeElem.className = 'status-code error';
+                    }
+                } else {
+                    codeElem.textContent = statusText;
+                    descElem.textContent = '';
+                }
+            })
+            .catch(err => {
+                document.getElementById('httpCode').textContent = 'Error al leer estado';
+                document.getElementById('httpDesc').textContent = '';
+            });
+    }
+
+    function refreshImage() {
+        const img = document.getElementById('plotImage');
+        const now = new Date().getTime();
+        img.src = 'last_plot.png?t=' + now;
+        document.getElementById('lastUpdate').textContent = new Date().toLocaleString();
+    }
+
+    fetchStatus();
+    refreshImage();
+    setInterval(fetchStatus, 10000);
+    setInterval(refreshImage, 30000);
+</script>
+</body>
+</html>

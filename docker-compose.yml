@@ -1,0 +1,10 @@
+version: '3.8'
+
+services:
+  monitor:
+    build: .
+    ports:
+      - "8080:80"
+    volumes:
+      - ./data:/data   # Opcional: si quieres ver los archivos generados en el host
+    restart: unless-stopped

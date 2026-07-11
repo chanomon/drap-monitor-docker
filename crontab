@@ -1,0 +1,5 @@
+# Ejecutar obtener_flujo.sh cada 15 minutos en el minuto :00
+0,15,30,45 * * * * root /scripts/obtener_flujo.sh >> /var/log/cron/fetch.log 2>&1
+
+# Ejecutar plot_xray_parameter.py cada 15 minutos en el minuto :01
+1,16,31,46 * * * * root /usr/bin/python3 /scripts/plot_xray_parameter.py >> /var/log/cron/plot.log 2>&1
